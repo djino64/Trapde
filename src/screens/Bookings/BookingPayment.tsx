@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { FaCcMastercard, FaCcVisa } from 'react-icons/fa';
+import { MdCheckCircle } from 'react-icons/md';
 
 import { accommodationService } from '../../services/accommodationService';
 import {
@@ -32,6 +34,51 @@ interface BookingPaymentProps {
   currency?: string;
 }
 
+interface PaymentChoice {
+  key: string;
+  provider: PaymentProvider;
+  paymentMethod?: TranzakPaymentMethod;
+  label: string;
+}
+
+const PaymentBrand: React.FC<{ method: string }> = ({ method }) => {
+  if (method === 'card') {
+    return (
+      <span className="flex items-center gap-1" aria-label="Visa et Mastercard">
+        <FaCcVisa className="text-[#1a1f71]" size={34} />
+        <FaCcMastercard className="text-[#eb001b]" size={30} />
+      </span>
+    );
+  }
+  if (method === 'natcash') {
+    return (
+      <span className="whitespace-nowrap text-xl font-black tracking-tight" aria-label="NatCash">
+        <span className="text-[#f58220]">nat</span>
+        <span className="text-[#1685c7]">cash</span>
+      </span>
+    );
+  }
+  if (method === 'moncash') {
+    return (
+      <svg
+        role="img"
+        aria-label="Logo MonCash"
+        viewBox="0 0 56 40"
+        className="h-10 w-14"
+      >
+        <path d="M3 2 45 12 3 27Z" fill="#c8102e" />
+        <text x="8" y="17" fill="white" fontSize="8" fontWeight="700">MON</text>
+        <text x="16" y="36" fill="#9ca3af" fontSize="10" fontWeight="700">Cash</text>
+      </svg>
+    );
+  }
+  return (
+    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+      <span className="text-xs font-bold">{method.slice(0, 2).toUpperCase()}</span>
+    </span>
+  );
+};
+
 const BookingPayment: React.FC<BookingPaymentProps> = ({
   bookingId,
   currency = 'HTG',
@@ -50,6 +97,29 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
     clientSecret: string;
     publishableKey: string;
   } | null>(null);
+
+  const tranzakChannels = methods.find(
+    (method) => method.provider === 'tranzak'
+  )?.channels ?? [];
+  const paymentChoices: PaymentChoice[] = [
+    ...tranzakChannels.map((channel) => ({
+      key: `tranzak:${channel.code}`,
+      provider: 'tranzak' as const,
+      paymentMethod: channel.code as TranzakPaymentMethod,
+      label: channel.label,
+    })),
+    ...methods
+      .filter((method) => (
+        method.provider !== 'tranzak' &&
+        !(method.provider === 'moncash' &&
+          tranzakChannels.some((channel) => channel.code === 'moncash'))
+      ))
+      .map((method) => ({
+        key: method.provider,
+        provider: method.provider,
+        label: method.label,
+      })),
+  ];
 
   useEffect(() => {
     let active = true;
@@ -240,76 +310,55 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
         {loadingMethods ? (
           <p className="mt-4 text-sm text-gray-600">Chargement des moyens de paiement…</p>
         ) : (
-          <div className="mt-4 space-y-3">
-            {methods.map((method) => (
-              <label
-                key={method.provider}
-                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
-                  selectedProvider === method.provider
-                    ? 'border-[#0000AA] bg-blue-50'
-                    : 'border-gray-200'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment-method"
-                  value={method.provider}
-                  checked={selectedProvider === method.provider}
-                  onChange={() => setSelectedProvider(method.provider)}
-                  className="mt-1"
-                />
-                <span className="min-w-0">
-                  <span className="block font-semibold">{method.label}</span>
-                  {method.provider === 'moncash' && (
-                    <span className="mt-1 block text-sm text-gray-600">
-                      Vous serez redirigé vers le paiement sécurisé MonCash.
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {paymentChoices.map((choice) => {
+              const isSelected = selectedProvider === choice.provider &&
+                selectedPaymentMethod === (choice.paymentMethod ?? null);
+              return (
+                <button
+                  type="button"
+                  key={choice.key}
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => {
+                    setSelectedProvider(choice.provider);
+                    setSelectedPaymentMethod(choice.paymentMethod ?? null);
+                    setCardCredentials(null);
+                    setError(null);
+                  }}
+                  className={`relative flex min-h-28 items-center gap-4 rounded-xl border-2 px-4 py-4 text-left transition-colors ${
+                    isSelected
+                      ? 'border-green-600 bg-green-50'
+                      : 'border-slate-200 bg-white hover:border-slate-400'
+                  }`}
+                >
+                  <span className="flex h-12 min-w-20 items-center justify-center">
+                    <PaymentBrand method={choice.paymentMethod ?? choice.provider} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-slate-900">
+                      {choice.label}
                     </span>
+                    <span className="mt-1 block text-xs text-slate-500">
+                      {choice.paymentMethod === 'card'
+                        ? 'Visa / Mastercard'
+                        : 'Paiement en ligne'}
+                    </span>
+                  </span>
+                  {isSelected && (
+                    <MdCheckCircle
+                      aria-hidden="true"
+                      size={22}
+                      className="shrink-0 text-green-600"
+                    />
                   )}
-                  {method.provider === 'tranzak' && (
-                    <>
-                      <span className="mt-1 block text-sm text-gray-600">
-                        Choisissez votre canal sur la page sécurisée TRANZAK.
-                      </span>
-                      <span className="mt-2 flex flex-wrap gap-2">
-                        {method.channels.map((channel) => (
-                          <button
-                            type="button"
-                            key={channel.code}
-                            onClick={() => setSelectedPaymentMethod(
-                              channel.code as TranzakPaymentMethod
-                            )}
-                            className={`rounded-full px-3 py-1 text-xs ring-1 ${
-                              selectedPaymentMethod === channel.code
-                                ? 'bg-blue-700 text-white ring-blue-700'
-                                : 'bg-white text-gray-700 ring-gray-200'
-                            }`}
-                          >
-                            {channel.label}
-                          </button>
-                        ))}
-                      </span>
-                    </>
-                  )}
-
-                  {cardCredentials && (
-                    <div className="mt-5">
-                      <div id="tranzak-card-element" />
-                      <button
-                        type="button"
-                        onClick={confirmCardPayment}
-                        className="mt-4 w-full rounded-lg bg-[#0000AA] px-4 py-3 font-semibold text-white"
-                      >
-                        Confirmer le paiement par carte
-                      </button>
-                    </div>
-                  )}
-                </span>
-              </label>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {selectedProvider === 'tranzak' && (
+        {selectedProvider === 'tranzak' && selectedPaymentMethod !== 'card' && (
           <label className="mt-5 block text-sm font-medium text-gray-700">
             Numéro de téléphone avec indicatif pays
             <input
@@ -322,6 +371,18 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
               required
             />
           </label>
+        )}
+        {cardCredentials && selectedPaymentMethod === 'card' && (
+            <div className="mt-5 rounded-xl border border-slate-200 p-4">
+              <div id="tranzak-card-element" />
+              <button
+                type="button"
+                onClick={confirmCardPayment}
+                className="mt-4 w-full rounded-lg bg-[#0000AA] px-4 py-3 font-semibold text-white"
+              >
+                Confirmer le paiement par carte
+              </button>
+            </div>
         )}
       </section>
 
@@ -340,7 +401,9 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
           loadingMethods ||
           amount === null ||
           !selectedProvider ||
-          (selectedProvider === 'tranzak' && !payerPhoneNumber.trim())
+          (selectedProvider === 'tranzak' &&
+            selectedPaymentMethod !== 'card' &&
+            !payerPhoneNumber.trim())
         }
         className="w-full rounded-xl bg-[#0000AA] px-6 py-4 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
