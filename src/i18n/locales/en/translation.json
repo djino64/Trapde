@@ -15,14 +15,14 @@
 
   "settings": {
     "title": "Settings",
-    "description": "Manage your account and preferences.",
+    "description": "Manage your account information, preferences and security.",
     "summary": "Summary",
-    "autoSaved": "Preferences are saved automatically.",
+    "autoSaved": "Automatically saved.",
     "savedSuccess": "Settings saved.",
     "saveError": "Unable to save settings.",
     "language": {
       "title": "Language",
-      "description": "Choose your account language.",
+      "description": "Choose your preferred language for using the platform.",
       "creole": "Haitian Creole",
       "french": "French",
       "english": "English"
@@ -30,27 +30,31 @@
     "notifications": {
       "title": "Notifications",
       "description": "Choose which notifications you want to receive.",
-      "active": "active",
-      "bookings": "Bookings",
-      "bookingsDesc": "Notifications about bookings.",
-      "messages": "Messages",
-      "messagesDesc": "Messages from your guests.",
-      "reviews": "Reviews",
-      "reviewsDesc": "New reviews about your accommodations.",
-      "promotions": "Promotions",
-      "promotionsDesc": "TRAPDE news and offers.",
-      "payments": "Payments",
-      "paymentsDesc": "Notifications about payments.",
-      "accommodations": "Accommodations",
-      "accommodationsDesc": "Notifications about your accommodations."
+      "active": "active notifications",
+      "bookings": "Booking notifications",
+      "bookingsDesc": "Receive notifications about new bookings, changes and cancellations.",
+      "messages": "Message notifications",
+      "messagesDesc": "Receive notifications about new messages and conversations with guests.",
+      "reviews": "Review notifications",
+      "reviewsDesc": "Receive notifications when a guest publishes a review about an accommodation.",
+      "promotions": "Promotional notifications",
+      "promotionsDesc": "Receive offers, announcements and news from TRAPDE."
     },
     "security": {
-      "title": "Security",
-      "description": "Manage account security options.",
+      "title": "Account security",
+      "description": "Protect your account and personal information.",
       "changePassword": "Change password",
-      "changePasswordDesc": "Update your password.",
+      "changePasswordDesc": "Set a new password for your account.",
       "twoFactor": "Two-factor authentication",
-      "twoFactorDesc": "This option is not available yet."
+      "twoFactorDesc": "Add an additional layer of security to protect your account.",
+      "twoFactorUnavailable": "Two-factor authentication is not available yet.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordSuccess": "Password changed successfully.",
+      "passwordError": "Unable to change the password.",
+      "passwordMismatch": "The new passwords do not match.",
+      "passwordUpdating": "Updating password..."
     }
   },
   "common": {

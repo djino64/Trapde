@@ -37,11 +37,18 @@ const PartnerSettings: React.FC = () => {
     messages: true,
     reviews: true,
     promotions: false,
-    payments: true,
-    accommodations: true,
   });
 
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [passwordForm, setPasswordForm] = useState({
+    old_password: '',
+    new_password: '',
+    new_password2: '',
+  });
 
   useEffect(() => {
     if (!user?.notification_preferences) return;
@@ -86,6 +93,31 @@ const PartnerSettings: React.FC = () => {
       console.error('Unable to save partner notification preferences:', error);
       setNotifications(notifications);
       setLanguageError(t('settings.saveError'));
+    }
+  };
+
+  const handlePasswordChange = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+    if (passwordForm.new_password !== passwordForm.new_password2) {
+      setPasswordError(t('settings.security.passwordMismatch'));
+      return;
+    }
+    setPasswordSaving(true);
+    try {
+      await api.post('/users/change-password/', passwordForm);
+      setPasswordSuccess(t('settings.security.passwordSuccess'));
+      setPasswordForm({
+        old_password: '',
+        new_password: '',
+        new_password2: '',
+      });
+    } catch (error: unknown) {
+      console.error('Unable to change partner password:', error);
+      setPasswordError(t('settings.security.passwordError'));
+    } finally {
+      setPasswordSaving(false);
     }
   };
 
@@ -167,7 +199,8 @@ const PartnerSettings: React.FC = () => {
               <div className="flex justify-between">
                 <span className="text-slate-600">{t('settings.notifications.active')}:</span>
                 <span className="font-semibold text-slate-900">
-                  {Object.values(notifications).filter(Boolean).length}/{Object.keys(notifications).length}
+                  {Object.values(notifications).filter(Boolean).length}/{Object.keys(notifications).length}{' '}
+                  {t('settings.notifications.active')}
                 </span>
               </div>
               <div className="pt-3 border-t border-blue-200 mt-3">
@@ -214,18 +247,6 @@ const PartnerSettings: React.FC = () => {
                 label: t('settings.notifications.promotions'),
                 desc: t('settings.notifications.promotionsDesc'),
                 icon: <MdVolumeOff size={18} />,
-              },
-              {
-                id: 'payments',
-                label: t('settings.notifications.payments'),
-                desc: t('settings.notifications.paymentsDesc'),
-                icon: <MdNotifications size={18} />,
-              },
-              {
-                id: 'accommodations',
-                label: t('settings.notifications.accommodations'),
-                desc: t('settings.notifications.accommodationsDesc'),
-                icon: <MdNotifications size={18} />,
               },
             ].map(notif => (
               <div
@@ -277,7 +298,11 @@ const PartnerSettings: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            <button className="w-full flex items-center justify-between p-4 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors">
+            <button
+              type="button"
+              onClick={() => setPasswordOpen((open) => !open)}
+              className="w-full flex items-center justify-between p-4 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors"
+            >
               <div className="text-left">
                 <p className="font-medium text-slate-900">{t('settings.security.changePassword')}</p>
                 <p className="text-xs text-slate-500">{t('settings.security.changePasswordDesc')}</p>
@@ -285,14 +310,60 @@ const PartnerSettings: React.FC = () => {
               <MdArrowForward size={18} className="text-slate-400" />
             </button>
             
-            <button className="w-full flex items-center justify-between p-4 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors">
+            <div className="w-full flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-50">
               <div className="text-left">
                 <p className="font-medium text-slate-900">{t('settings.security.twoFactor')}</p>
                 <p className="text-xs text-slate-500">{t('settings.security.twoFactorDesc')}</p>
               </div>
-              <MdArrowForward size={18} className="text-slate-400" />
-            </button>
+              <span className="text-xs font-medium text-slate-500">
+                {t('settings.security.twoFactorUnavailable')}
+              </span>
+            </div>
           </div>
+
+          {passwordOpen && (
+            <form onSubmit={(event) => void handlePasswordChange(event)} className="mt-6 space-y-4">
+              {passwordError && (
+                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                  {passwordError}
+                </p>
+              )}
+              {passwordSuccess && (
+                <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+                  {passwordSuccess}
+                </p>
+              )}
+              {([
+                ['old_password', t('settings.security.currentPassword')],
+                ['new_password', t('settings.security.newPassword')],
+                ['new_password2', t('settings.security.confirmPassword')],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="block text-sm font-medium text-slate-700">
+                  {label}
+                  <input
+                    type="password"
+                    autoComplete={key === 'old_password' ? 'current-password' : 'new-password'}
+                    value={passwordForm[key]}
+                    onChange={(event) => setPasswordForm((current) => ({
+                      ...current,
+                      [key]: event.target.value,
+                    }))}
+                    required
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </label>
+              ))}
+              <button
+                type="submit"
+                disabled={passwordSaving}
+                className="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+              >
+                {passwordSaving
+                  ? t('settings.security.passwordUpdating')
+                  : t('settings.security.changePassword')}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </PartnerLayout>

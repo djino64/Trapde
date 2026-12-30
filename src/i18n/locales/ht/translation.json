@@ -22,43 +22,47 @@
   },
 
   "settings": {
-    "title": "Paramèt",
-    "description": "Jere kont ou ak preferans ou yo.",
+    "title": "Paramèt yo",
+    "description": "Jere enfòmasyon kont ou, preferans ou ak sekirite ou.",
     "summary": "Rezime",
-    "autoSaved": "Preferans yo anrejistre otomatikman.",
+    "autoSaved": "Sove otomatikman.",
     "savedSuccess": "Paramèt yo anrejistre.",
     "saveError": "Nou pa ka anrejistre paramèt yo.",
     "language": {
       "title": "Lang",
-      "description": "Chwazi lang kont ou.",
-      "creole": "Kreyòl ayisyen",
-      "french": "Français",
-      "english": "English"
+      "description": "Chwazi lang ou prefere pou itilize platfòm nan.",
+      "creole": "Kreyòl",
+      "french": "Franse",
+      "english": "Angle"
     },
     "notifications": {
       "title": "Notifikasyon",
       "description": "Chwazi ki notifikasyon ou vle resevwa.",
-      "active": "aktif",
-      "bookings": "Rezèvasyon",
-      "bookingsDesc": "Notifikasyon konsènan rezèvasyon yo.",
-      "messages": "Mesaj",
-      "messagesDesc": "Mesaj kliyan ou yo.",
-      "reviews": "Avis",
-      "reviewsDesc": "Nouvo avis sou lojman ou yo.",
-      "promotions": "Pwomosyon",
-      "promotionsDesc": "Nouvo ak òf TRAPDE.",
-      "payments": "Peman",
-      "paymentsDesc": "Notifikasyon konsènan peman yo.",
-      "accommodations": "Lojman",
-      "accommodationsDesc": "Notifikasyon konsènan lojman ou yo."
+      "active": "notifikasyon aktif",
+      "bookings": "Notifikasyon sou rezèvasyon",
+      "bookingsDesc": "Resevwa notifikasyon sou nouvo rezèvasyon, chanjman ak anilasyon.",
+      "messages": "Notifikasyon sou mesaj",
+      "messagesDesc": "Resevwa notifikasyon sou nouvo mesaj ak echanj ak kliyan yo.",
+      "reviews": "Notifikasyon sou evalyasyon",
+      "reviewsDesc": "Resevwa notifikasyon lè yon kliyan pibliye yon evalyasyon sou yon lojman.",
+      "promotions": "Notifikasyon sou pwomosyon",
+      "promotionsDesc": "Resevwa enfòmasyon sou òf, anons ak nouvèl TRAPDE."
     },
     "security": {
-      "title": "Sekirite",
-      "description": "Jere opsyon sekirite kont ou.",
+      "title": "Sekirite kont lan",
+      "description": "Pwoteje kont ou ak enfòmasyon pèsonèl ou.",
       "changePassword": "Chanje modpas",
-      "changePasswordDesc": "Mete modpas ou ajou.",
+      "changePasswordDesc": "Mete yon nouvo modpas pou kont ou.",
       "twoFactor": "Otantifikasyon de faktè",
-      "twoFactorDesc": "Opsyon sa pa disponib ankò."
+      "twoFactorDesc": "Ajoute yon lòt nivo sekirite pou pwoteje kont ou.",
+      "twoFactorUnavailable": "Verifikasyon an de etap pa disponib ankò.",
+      "currentPassword": "Modpas aktyèl",
+      "newPassword": "Nouvo modpas",
+      "confirmPassword": "Konfime nouvo modpas",
+      "passwordSuccess": "Modpas ou chanje avèk siksè.",
+      "passwordError": "Nou pa ka chanje modpas la.",
+      "passwordMismatch": "Nouvo modpas yo pa menm.",
+      "passwordUpdating": "Ap mete modpas la ajou..."
     }
   },
   "common": {

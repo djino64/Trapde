@@ -15,42 +15,46 @@
 
   "settings": {
     "title": "Paramètres",
-    "description": "Gérez votre compte et vos préférences.",
+    "description": "Gérez les informations de votre compte, vos préférences et votre sécurité.",
     "summary": "Résumé",
-    "autoSaved": "Les préférences sont enregistrées automatiquement.",
+    "autoSaved": "Enregistré automatiquement.",
     "savedSuccess": "Paramètres enregistrés.",
     "saveError": "Impossible d'enregistrer les paramètres.",
     "language": {
       "title": "Langue",
-      "description": "Choisissez la langue de votre compte.",
-      "creole": "Kreyòl ayisyen",
+      "description": "Choisissez la langue dans laquelle vous souhaitez utiliser la plateforme.",
+      "creole": "Kreyòl",
       "french": "Français",
       "english": "English"
     },
     "notifications": {
       "title": "Notifications",
       "description": "Choisissez les notifications que vous souhaitez recevoir.",
-      "active": "actives",
-      "bookings": "Réservations",
-      "bookingsDesc": "Notifications relatives aux réservations.",
-      "messages": "Messages",
-      "messagesDesc": "Messages de vos clients.",
-      "reviews": "Avis",
-      "reviewsDesc": "Nouveaux avis sur vos logements.",
-      "promotions": "Promotions",
-      "promotionsDesc": "Actualités et offres TRAPDE.",
-      "payments": "Paiements",
-      "paymentsDesc": "Notifications relatives aux paiements.",
-      "accommodations": "Logements",
-      "accommodationsDesc": "Notifications relatives à vos logements."
+      "active": "notifications actives",
+      "bookings": "Notifications de réservation",
+      "bookingsDesc": "Recevez les notifications concernant les nouvelles réservations, modifications et annulations.",
+      "messages": "Notifications de messages",
+      "messagesDesc": "Recevez les notifications concernant les nouveaux messages et échanges avec les clients.",
+      "reviews": "Notifications des avis",
+      "reviewsDesc": "Recevez une notification lorsqu'un client publie un avis sur un logement.",
+      "promotions": "Notifications promotionnelles",
+      "promotionsDesc": "Recevez les offres, annonces et actualités de TRAPDE."
     },
     "security": {
-      "title": "Sécurité",
-      "description": "Gérez les options de sécurité du compte.",
-      "changePassword": "Changer le mot de passe",
-      "changePasswordDesc": "Mettre à jour votre mot de passe.",
+      "title": "Sécurité du compte",
+      "description": "Protégez votre compte et vos informations personnelles.",
+      "changePassword": "Modifier le mot de passe",
+      "changePasswordDesc": "Définissez un nouveau mot de passe pour votre compte.",
       "twoFactor": "Authentification à deux facteurs",
-      "twoFactorDesc": "Option actuellement indisponible."
+      "twoFactorDesc": "Ajoutez une couche supplémentaire de sécurité à votre compte.",
+      "twoFactorUnavailable": "La vérification à deux facteurs n'est pas encore disponible.",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "passwordSuccess": "Mot de passe modifié avec succès.",
+      "passwordError": "Impossible de modifier le mot de passe.",
+      "passwordMismatch": "Les nouveaux mots de passe ne correspondent pas.",
+      "passwordUpdating": "Mise à jour du mot de passe..."
     }
   },
   "common": {
