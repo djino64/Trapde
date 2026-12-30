@@ -122,7 +122,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const response = await api.get<User>('/users/profile/');
+      const response = await api.get<User>('/users/profile/', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
 
       setUser(response.data);
       if (response.data.language) {
@@ -418,7 +422,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     try {
       const response = await api.get<User>(
-        '/users/profile/'
+        '/users/profile/',
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
       );
 
       setUser(response.data);

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
+import { useAuth } from '../../hooks/useAuth';
 import {
   accommodationService,
   FAVORITE_UPDATED_EVENT,
@@ -11,6 +12,7 @@ import {
 
 const FavoritesScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { isLoggedIn, isLoading: isAuthLoading } = useAuth();
   const [favorites, setFavorites] = useState<AccommodationFavorite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -19,6 +21,13 @@ const FavoritesScreen: React.FC = () => {
   useEffect(() => {
     let active = true;
     const fetchFavorites = async () => {
+      if (isAuthLoading) return;
+      if (!isLoggedIn) {
+        setLoading(false);
+        setFavorites([]);
+        setError('');
+        return;
+      }
       try {
         const result = await accommodationService.getFavorites();
         if (active) {
@@ -37,7 +46,7 @@ const FavoritesScreen: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [isAuthLoading, isLoggedIn, t]);
 
   useEffect(() => {
     const handleFavoriteUpdated = (event: Event) => {
@@ -60,6 +69,7 @@ const FavoritesScreen: React.FC = () => {
   }, []);
 
   const loadFavorites = async () => {
+    if (isAuthLoading || !isLoggedIn) return;
     setLoading(true);
     setError('');
     try {

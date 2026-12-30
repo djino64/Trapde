@@ -36,6 +36,7 @@ interface ApiAccommodation {
   review_count: number;
   status: string;
   created_at: string;
+  is_favorite: boolean;
 }
 
 interface Accommodation {
@@ -97,25 +98,11 @@ const AccommodationList: React.FC = () => {
   const [favoriteError, setFavoriteError] = useState('');
 
   useEffect(() => {
-    if (!isLoggedIn) return;
-
-    let active = true;
-    accommodationService.getFavorites()
-      .then((favorites) => {
-        if (active) {
-          setFavoriteError('');
-          setFavoriteIds(favorites.map(({ accommodation }) => accommodation.id));
-        }
-      })
-      .catch((error: unknown) => {
-        console.error('Unable to load accommodation favorites:', error);
-        if (active) setFavoriteError(t('favorites.loadError'));
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [isLoggedIn, t]);
+    if (!isLoggedIn) {
+      setFavoriteIds([]);
+      setFavoriteError('');
+    }
+  }, [isLoggedIn]);
 
   useEffect(() => {
     const handleFavoriteUpdated = (event: Event) => {
@@ -319,6 +306,13 @@ const AccommodationList: React.FC = () => {
       }
 
       setAccommodations(apiResults.map(mapAccommodation));
+      setFavoriteIds(
+        isLoggedIn
+          ? apiResults
+              .filter((item) => item.is_favorite)
+              .map((item) => item.id)
+          : []
+      );
     } catch (err: unknown) {
       console.error(
         'Erreur lors du chargement des accommodations:',
