@@ -13,6 +13,46 @@
     "language": "Language"
   },
 
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your account and preferences.",
+    "summary": "Summary",
+    "autoSaved": "Preferences are saved automatically.",
+    "savedSuccess": "Settings saved.",
+    "saveError": "Unable to save settings.",
+    "language": {
+      "title": "Language",
+      "description": "Choose your account language.",
+      "creole": "Haitian Creole",
+      "french": "French",
+      "english": "English"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Choose which notifications you want to receive.",
+      "active": "active",
+      "bookings": "Bookings",
+      "bookingsDesc": "Notifications about bookings.",
+      "messages": "Messages",
+      "messagesDesc": "Messages from your guests.",
+      "reviews": "Reviews",
+      "reviewsDesc": "New reviews about your accommodations.",
+      "promotions": "Promotions",
+      "promotionsDesc": "TRAPDE news and offers.",
+      "payments": "Payments",
+      "paymentsDesc": "Notifications about payments.",
+      "accommodations": "Accommodations",
+      "accommodationsDesc": "Notifications about your accommodations."
+    },
+    "security": {
+      "title": "Security",
+      "description": "Manage account security options.",
+      "changePassword": "Change password",
+      "changePasswordDesc": "Update your password.",
+      "twoFactor": "Two-factor authentication",
+      "twoFactorDesc": "This option is not available yet."
+    }
+  },
   "common": {
     "yes": "Yes",
     "no": "No",

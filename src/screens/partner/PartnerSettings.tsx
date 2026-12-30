@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   MdSettings, MdLanguage, MdNotifications, MdSecurity, 
@@ -37,9 +37,19 @@ const PartnerSettings: React.FC = () => {
     messages: true,
     reviews: true,
     promotions: false,
+    payments: true,
+    accommodations: true,
   });
 
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!user?.notification_preferences) return;
+    setNotifications((current) => ({
+      ...current,
+      ...user.notification_preferences,
+    }));
+  }, [user?.notification_preferences]);
 
   const handleLanguageChange = async (lang: Language) => {
     setLanguageError('');
@@ -60,13 +70,23 @@ const PartnerSettings: React.FC = () => {
     }
   };
 
-  const handleNotificationChange = (key: keyof typeof notifications) => {
-    setNotifications(prev => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+  const handleNotificationChange = async (key: keyof typeof notifications) => {
+    const next = {
+      ...notifications,
+      [key]: !notifications[key],
+    };
+    setNotifications(next);
+    try {
+      await api.patch('/users/profile/', {
+        notification_preferences: next,
+      });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (error: unknown) {
+      console.error('Unable to save partner notification preferences:', error);
+      setNotifications(notifications);
+      setLanguageError(t('settings.saveError'));
+    }
   };
 
   return (
@@ -195,6 +215,18 @@ const PartnerSettings: React.FC = () => {
                 desc: t('settings.notifications.promotionsDesc'),
                 icon: <MdVolumeOff size={18} />,
               },
+              {
+                id: 'payments',
+                label: t('settings.notifications.payments'),
+                desc: t('settings.notifications.paymentsDesc'),
+                icon: <MdNotifications size={18} />,
+              },
+              {
+                id: 'accommodations',
+                label: t('settings.notifications.accommodations'),
+                desc: t('settings.notifications.accommodationsDesc'),
+                icon: <MdNotifications size={18} />,
+              },
             ].map(notif => (
               <div
                 key={notif.id}
@@ -214,7 +246,7 @@ const PartnerSettings: React.FC = () => {
                   </div>
                 </div>
                 <button
-                  onClick={() => handleNotificationChange(notif.id as keyof typeof notifications)}
+                  onClick={() => void handleNotificationChange(notif.id as keyof typeof notifications)}
                   className={`relative w-12 h-6 rounded-full transition-colors ${
                     notifications[notif.id as keyof typeof notifications]
                       ? 'bg-green-500'

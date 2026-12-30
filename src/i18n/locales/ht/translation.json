@@ -21,6 +21,46 @@
     "favorites": "Favori yo"
   },
 
+  "settings": {
+    "title": "Paramèt",
+    "description": "Jere kont ou ak preferans ou yo.",
+    "summary": "Rezime",
+    "autoSaved": "Preferans yo anrejistre otomatikman.",
+    "savedSuccess": "Paramèt yo anrejistre.",
+    "saveError": "Nou pa ka anrejistre paramèt yo.",
+    "language": {
+      "title": "Lang",
+      "description": "Chwazi lang kont ou.",
+      "creole": "Kreyòl ayisyen",
+      "french": "Français",
+      "english": "English"
+    },
+    "notifications": {
+      "title": "Notifikasyon",
+      "description": "Chwazi ki notifikasyon ou vle resevwa.",
+      "active": "aktif",
+      "bookings": "Rezèvasyon",
+      "bookingsDesc": "Notifikasyon konsènan rezèvasyon yo.",
+      "messages": "Mesaj",
+      "messagesDesc": "Mesaj kliyan ou yo.",
+      "reviews": "Avis",
+      "reviewsDesc": "Nouvo avis sou lojman ou yo.",
+      "promotions": "Pwomosyon",
+      "promotionsDesc": "Nouvo ak òf TRAPDE.",
+      "payments": "Peman",
+      "paymentsDesc": "Notifikasyon konsènan peman yo.",
+      "accommodations": "Lojman",
+      "accommodationsDesc": "Notifikasyon konsènan lojman ou yo."
+    },
+    "security": {
+      "title": "Sekirite",
+      "description": "Jere opsyon sekirite kont ou.",
+      "changePassword": "Chanje modpas",
+      "changePasswordDesc": "Mete modpas ou ajou.",
+      "twoFactor": "Otantifikasyon de faktè",
+      "twoFactorDesc": "Opsyon sa pa disponib ankò."
+    }
+  },
   "common": {
     "yes": "Wi",
     "no": "Non",

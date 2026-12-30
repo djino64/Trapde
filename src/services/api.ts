@@ -5,11 +5,16 @@ import axios from 'axios';
 // CONFIGURATION API — PRODUCTION
 // ============================================================
 
-const BASE_URL = import.meta.env.VITE_API_URL;
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 
-if (!BASE_URL) {
+if (!configuredApiUrl) {
   throw new Error('VITE_API_URL n’est pas configurée.');
 }
+
+const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, '');
+const BASE_URL = normalizedApiUrl.endsWith('/api')
+  ? normalizedApiUrl
+  : `${normalizedApiUrl}/api`;
 
 // ============================================================
 // INSTANCE AXIOS

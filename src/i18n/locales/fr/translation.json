@@ -13,6 +13,46 @@
     "language": "Langue"
   },
 
+  "settings": {
+    "title": "Paramètres",
+    "description": "Gérez votre compte et vos préférences.",
+    "summary": "Résumé",
+    "autoSaved": "Les préférences sont enregistrées automatiquement.",
+    "savedSuccess": "Paramètres enregistrés.",
+    "saveError": "Impossible d'enregistrer les paramètres.",
+    "language": {
+      "title": "Langue",
+      "description": "Choisissez la langue de votre compte.",
+      "creole": "Kreyòl ayisyen",
+      "french": "Français",
+      "english": "English"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Choisissez les notifications que vous souhaitez recevoir.",
+      "active": "actives",
+      "bookings": "Réservations",
+      "bookingsDesc": "Notifications relatives aux réservations.",
+      "messages": "Messages",
+      "messagesDesc": "Messages de vos clients.",
+      "reviews": "Avis",
+      "reviewsDesc": "Nouveaux avis sur vos logements.",
+      "promotions": "Promotions",
+      "promotionsDesc": "Actualités et offres TRAPDE.",
+      "payments": "Paiements",
+      "paymentsDesc": "Notifications relatives aux paiements.",
+      "accommodations": "Logements",
+      "accommodationsDesc": "Notifications relatives à vos logements."
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Gérez les options de sécurité du compte.",
+      "changePassword": "Changer le mot de passe",
+      "changePasswordDesc": "Mettre à jour votre mot de passe.",
+      "twoFactor": "Authentification à deux facteurs",
+      "twoFactorDesc": "Option actuellement indisponible."
+    }
+  },
   "common": {
     "yes": "Oui",
     "no": "Non",

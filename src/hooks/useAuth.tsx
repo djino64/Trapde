@@ -15,11 +15,16 @@ import i18n from '../i18n';
 // CONFIGURATION API — PRODUCTION DOKPLOY
 // ============================================================
 
-const BASE_URL = import.meta.env.VITE_API_URL;
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 
-if (!BASE_URL) {
+if (!configuredApiUrl) {
   throw new Error('VITE_API_URL n’est pas configurée.');
 }
+
+const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, '');
+const BASE_URL = normalizedApiUrl.endsWith('/api')
+  ? normalizedApiUrl
+  : `${normalizedApiUrl}/api`;
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -42,6 +47,7 @@ export interface User {
   username?: string;
   business_name?: string;
   language?: 'ht' | 'fr' | 'en';
+  notification_preferences?: Record<string, boolean>;
 }
 
 export interface LoginData {
