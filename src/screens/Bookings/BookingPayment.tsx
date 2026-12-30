@@ -8,7 +8,24 @@ import {
 import type {
   AvailablePaymentMethod,
   PaymentProvider,
+  TranzakPaymentMethod,
 } from '../../services/paymentService';
+
+declare global {
+  interface Window {
+    TranzakCard?: {
+      mount: (options: {
+        containerId: string;
+        clientSecret: string;
+        publishableKey: string;
+      }) => void;
+      confirm: (callbacks: {
+        onSuccess: (paymentIntent: unknown) => void;
+        onError: (error: { message?: string }) => void;
+      }) => void;
+    };
+  }
+}
 
 interface BookingPaymentProps {
   bookingId: number;
@@ -24,9 +41,15 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
   const [methods, setMethods] = useState<AvailablePaymentMethod[]>([]);
   const [loadingMethods, setLoadingMethods] = useState(true);
   const [selectedProvider, setSelectedProvider] = useState<PaymentProvider | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState<TranzakPaymentMethod | null>(null);
   const [payerPhoneNumber, setPayerPhoneNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cardCredentials, setCardCredentials] = useState<{
+    clientSecret: string;
+    publishableKey: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -74,6 +97,11 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
           response.methods[0]?.provider ||
           null
         );
+        setSelectedPaymentMethod(
+          response.methods
+            .find((method) => method.provider === 'tranzak')
+            ?.channels[0]?.code as TranzakPaymentMethod || null
+        );
         if (response.methods.length === 0) {
           setError(
             response.unavailable.map((method) => method.message).join(' ') ||
@@ -104,6 +132,31 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
     };
   }, []);
 
+  const importTranzakCardWidget = async () => {
+    if (window.TranzakCard) return;
+    await new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://api.tranzak.co/js/tranzak-card.js';
+      script.onload = () => resolve();
+      script.onerror = () => reject(
+        new Error('Impossible de charger le widget carte Tranzak.')
+      );
+      document.head.appendChild(script);
+    });
+  };
+
+  const confirmCardPayment = () => {
+    if (!window.TranzakCard || !cardCredentials) return;
+    window.TranzakCard.confirm({
+      onSuccess: () => {
+        window.location.href = '/payment/success';
+      },
+      onError: (cardError) => {
+        setError(cardError.message || 'Le paiement par carte a échoué.');
+      },
+    });
+  };
+
   const handlePayment = async () => {
     if (amount === null || amount <= 0) {
       setError('Le montant de la réservation est indisponible.');
@@ -122,14 +175,32 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
         bookingId,
         amount,
         selectedProvider,
-        payerPhoneNumber
+        payerPhoneNumber,
+        selectedProvider === 'tranzak'
+          ? selectedPaymentMethod || undefined
+          : undefined
       );
+      localStorage.setItem('trapde_pending_payment_id', String(payment.id));
+      localStorage.setItem('trapde_pending_booking_id', String(bookingId));
+      if (selectedPaymentMethod === 'card') {
+        const clientSecret = payment.provider_response?.client_secret;
+        const publishableKey = payment.provider_response?.publishable_key;
+        if (!clientSecret || !publishableKey) {
+          throw new Error('Le widget Tranzak pour carte n’est pas disponible.');
+        }
+        setCardCredentials({ clientSecret, publishableKey });
+        await importTranzakCardWidget();
+        window.TranzakCard?.mount({
+          containerId: 'tranzak-card-element',
+          clientSecret,
+          publishableKey,
+        });
+        return;
+      }
       if (!payment.payment_url) {
         throw new Error('Le prestataire n’a pas retourné une URL de paiement.');
       }
 
-      localStorage.setItem('trapde_pending_payment_id', String(payment.id));
-      localStorage.setItem('trapde_pending_booking_id', String(bookingId));
       window.location.href = payment.payment_url;
     } catch (paymentError: unknown) {
       console.error('Payment error:', paymentError);
@@ -137,6 +208,7 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
         response?: { data?: { detail?: string; message?: string; error?: string } };
         message?: string;
       };
+
       setError(
         errorResponse.response?.data?.detail ||
         errorResponse.response?.data?.message ||
@@ -200,15 +272,36 @@ const BookingPayment: React.FC<BookingPaymentProps> = ({
                       </span>
                       <span className="mt-2 flex flex-wrap gap-2">
                         {method.channels.map((channel) => (
-                          <span
+                          <button
+                            type="button"
                             key={channel.code}
-                            className="rounded-full bg-white px-3 py-1 text-xs text-gray-700 ring-1 ring-gray-200"
+                            onClick={() => setSelectedPaymentMethod(
+                              channel.code as TranzakPaymentMethod
+                            )}
+                            className={`rounded-full px-3 py-1 text-xs ring-1 ${
+                              selectedPaymentMethod === channel.code
+                                ? 'bg-blue-700 text-white ring-blue-700'
+                                : 'bg-white text-gray-700 ring-gray-200'
+                            }`}
                           >
                             {channel.label}
-                          </span>
+                          </button>
                         ))}
                       </span>
                     </>
+                  )}
+
+                  {cardCredentials && (
+                    <div className="mt-5">
+                      <div id="tranzak-card-element" />
+                      <button
+                        type="button"
+                        onClick={confirmCardPayment}
+                        className="mt-4 w-full rounded-lg bg-[#0000AA] px-4 py-3 font-semibold text-white"
+                      >
+                        Confirmer le paiement par carte
+                      </button>
+                    </div>
                   )}
                 </span>
               </label>

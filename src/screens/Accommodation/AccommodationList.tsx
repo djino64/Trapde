@@ -8,7 +8,10 @@ import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import { MdSearch, MdFilterList } from 'react-icons/md';
 import api from '../../services/api';
-import { accommodationService } from '../../services/accommodationService';
+import {
+  accommodationService,
+  FAVORITE_UPDATED_EVENT,
+} from '../../services/accommodationService';
 import { useAuth } from '../../hooks/useAuth';
 
 interface ApiAccommodation {
@@ -113,6 +116,24 @@ const AccommodationList: React.FC = () => {
       active = false;
     };
   }, [isLoggedIn, t]);
+
+  useEffect(() => {
+    const handleFavoriteUpdated = (event: Event) => {
+      const { accommodationId, isFavorite } = (
+        event as CustomEvent<{
+          accommodationId: number;
+          isFavorite: boolean;
+        }>
+      ).detail;
+      setFavoriteIds((current) => isFavorite
+        ? [...new Set([...current, accommodationId])]
+        : current.filter((id) => id !== accommodationId));
+    };
+    window.addEventListener(FAVORITE_UPDATED_EVENT, handleFavoriteUpdated);
+    return () => {
+      window.removeEventListener(FAVORITE_UPDATED_EVENT, handleFavoriteUpdated);
+    };
+  }, []);
 
   const handleFavoriteToggle = async (id: number) => {
     if (isAuthLoading) return;

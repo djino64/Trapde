@@ -43,9 +43,15 @@ export interface CreateAccommodationPaymentResponse {
   payment_url: string | null;
   expires_at: string | null;
   created_at: string;
+  provider_response?: {
+    client_secret?: string;
+    publishable_key?: string;
+    payment_intent_id?: string;
+  };
 }
 
 export type PaymentProvider = 'moncash' | 'tranzak';
+export type TranzakPaymentMethod = 'moncash' | 'natcash' | 'card';
 
 export interface PaymentChannel {
   code: string;
@@ -69,6 +75,7 @@ export interface PaymentMethodsResponse {
 
 export interface VerifyPaymentResponse {
   success: boolean;
+  paid?: boolean;
   message: string;
   payment: Payment;
   booking_status?: string;
@@ -83,7 +90,8 @@ export async function createAccommodationPayment(
   bookingId: number,
   amount: number,
   provider: PaymentProvider,
-  payerPhoneNumber?: string
+  payerPhoneNumber?: string,
+  paymentMethod?: TranzakPaymentMethod
 ): Promise<CreateAccommodationPaymentResponse> {
 
   const response =
@@ -100,6 +108,7 @@ export async function createAccommodationPayment(
         amount,
         currency: 'HTG',
         provider,
+        payment_method: paymentMethod,
         payer_phone_number: payerPhoneNumber,
         metadata: {
           booking_id: bookingId,

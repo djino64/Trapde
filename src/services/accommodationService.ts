@@ -56,6 +56,7 @@ export interface AccommodationDetail extends Accommodation {
   rooms: Room[];
   reviews: AccommodationReview[];
   weekly_price?: number;
+  is_favorite: boolean;
 }
 
 export interface AccommodationFilters {
@@ -110,6 +111,14 @@ export interface AccommodationFavorite {
   accommodation: Accommodation;
   created_at: string;
 }
+
+export const FAVORITE_UPDATED_EVENT = 'trapde:favorite-updated';
+
+const notifyFavoriteUpdated = (accommodationId: number, isFavorite: boolean) => {
+  window.dispatchEvent(new CustomEvent(FAVORITE_UPDATED_EVENT, {
+    detail: { accommodationId, isFavorite },
+  }));
+};
 
 export interface AvailabilityResponse {
   available: boolean;
@@ -181,10 +190,12 @@ export const accommodationService = {
     await api.post('/accommodations/favorites/', {
       accommodation: accommodationId,
     });
+    notifyFavoriteUpdated(accommodationId, true);
   },
 
   async removeFavorite(accommodationId: number): Promise<void> {
     await api.delete(`/accommodations/favorites/${accommodationId}/`);
+    notifyFavoriteUpdated(accommodationId, false);
   },
 
   /**

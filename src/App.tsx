@@ -57,6 +57,7 @@ import AdminSettings      from './screens/admin/AdminSettings';
 // ── Guards ────────────────────────────────────────────────────────────────────
 import PrivateRoute from './components/PrivateRoute';
 import BookingConfirmation from './screens/Bookings/BookingConfirmation';
+import PaymentResult from './screens/Bookings/PaymentResult';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Guard dedye pou admin — pi pwòp ke repete PrivateRoute pou chak rout
@@ -111,6 +112,8 @@ function App() {
         <Route path="/bookings"                 element={<PrivateRoute><ProfileScreen /></PrivateRoute>} />
         <Route path="/bookings/:id"             element={<PrivateRoute><BookingDetailsScreen /></PrivateRoute>} />
         <Route path="/booking/:bookingId/payment" element={<PrivateRoute><BookingPaymentRoute /></PrivateRoute>} />
+        <Route path="/payment/success" element={<PrivateRoute><PaymentResult /></PrivateRoute>} />
+        <Route path="/payment/cancel" element={<PrivateRoute><PaymentResult /></PrivateRoute>} />
 
         {/* Profile */}
         <Route path="/profile"                  element={<PrivateRoute><ProfileScreen /></PrivateRoute>} />

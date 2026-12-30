@@ -5,6 +5,7 @@ import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import {
   accommodationService,
+  FAVORITE_UPDATED_EVENT,
   type AccommodationFavorite,
 } from '../../services/accommodationService';
 
@@ -37,6 +38,26 @@ const FavoritesScreen: React.FC = () => {
       active = false;
     };
   }, [t]);
+
+  useEffect(() => {
+    const handleFavoriteUpdated = (event: Event) => {
+      const { accommodationId, isFavorite } = (
+        event as CustomEvent<{
+          accommodationId: number;
+          isFavorite: boolean;
+        }>
+      ).detail;
+      if (!isFavorite) {
+        setFavorites((current) => current.filter(
+          ({ accommodation }) => accommodation.id !== accommodationId
+        ));
+      }
+    };
+    window.addEventListener(FAVORITE_UPDATED_EVENT, handleFavoriteUpdated);
+    return () => {
+      window.removeEventListener(FAVORITE_UPDATED_EVENT, handleFavoriteUpdated);
+    };
+  }, []);
 
   const loadFavorites = async () => {
     setLoading(true);

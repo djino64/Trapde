@@ -15,7 +15,10 @@ import {
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import api from '../../services/api';
-import { accommodationService } from '../../services/accommodationService';
+import {
+  accommodationService,
+  FAVORITE_UPDATED_EVENT,
+} from '../../services/accommodationService';
 import { useAuth } from '../../hooks/useAuth';
 
 interface Photo {
@@ -112,6 +115,7 @@ interface Accommodation {
 
   host_earnings: number | string;
   weekly_price: number | string;
+  is_favorite: boolean;
 
   cancel_free_24h: boolean;
   cancel_1day_before: boolean;
@@ -200,6 +204,7 @@ const AccommodationDetails: React.FC = () => {
         }
 
         setAccommodation(response.data);
+        setIsFavorite(Boolean(response.data.is_favorite));
 
         /*
          * Sélectionner automatiquement la photo principale
@@ -228,26 +233,22 @@ const AccommodationDetails: React.FC = () => {
   }, [id, t]);
 
   useEffect(() => {
-    if (!isLoggedIn || !id) return;
-
-    let active = true;
-    accommodationService.getFavorites()
-      .then((favorites) => {
-        if (active) {
-          setIsFavorite(favorites.some(
-            ({ accommodation: favorite }) => favorite.id === Number(id)
-          ));
-        }
-      })
-      .catch((favoriteLoadError: unknown) => {
-        console.error('Unable to load accommodation favorite state:', favoriteLoadError);
-        if (active) setFavoriteError(t('favorites.loadError'));
-      });
-
-    return () => {
-      active = false;
+    const handleFavoriteUpdated = (event: Event) => {
+      const { accommodationId, isFavorite } = (
+        event as CustomEvent<{
+          accommodationId: number;
+          isFavorite: boolean;
+        }>
+      ).detail;
+      if (accommodationId === Number(id)) {
+        setIsFavorite(isFavorite);
+      }
     };
-  }, [id, isLoggedIn, t]);
+    window.addEventListener(FAVORITE_UPDATED_EVENT, handleFavoriteUpdated);
+    return () => {
+      window.removeEventListener(FAVORITE_UPDATED_EVENT, handleFavoriteUpdated);
+    };
+  }, [id]);
 
   const handleFavoriteToggle = async () => {
     if (isAuthLoading || favoritePending || !accommodation) return;
